@@ -2,6 +2,7 @@ package telepathicgrunt.cowtools.items;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -18,7 +19,6 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import telepathicgrunt.cowtools.CowToolsMod;
 
@@ -31,12 +31,11 @@ public class ToolC extends Item {
     private static final TagKey<Block> CANNOT_DUPLICATE_DROPS_OF_EVER = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(CowToolsMod.MODID, "tool_c_cannot_duplicate_drops_of_ever"));
 
     public ToolC(Properties itemProperty) {
-        super(itemProperty.durability(1000).component(DataComponents.TOOL, createToolProperties()));
+        super(itemProperty.durability(1000).delayedComponent(DataComponents.TOOL, context -> createToolProperties(context)));
     }
 
-    public static Tool createToolProperties() {
-        HolderGetter<Block> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
-        return new Tool(List.of(Tool.Rule.minesAndDrops(holderGetter.getOrThrow(DUPLICATE_DROPS_OF), 5.0F)), 1.0F, 1, true);
+    public static Tool createToolProperties(HolderLookup.Provider context) {
+        return new Tool(List.of(Tool.Rule.minesAndDrops(context.getOrThrow(DUPLICATE_DROPS_OF), 5.0F)), 1.0F, 1, true);
     }
 
     @Override
